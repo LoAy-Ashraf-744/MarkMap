@@ -17,7 +17,30 @@ export function exportToMarkdown(state) {
   state.nodes.forEach(node => {
     // Escape quotes and newlines for Mermaid compatibility
     const cleanText = node.text.replace(/"/g, '&quot;').replace(/\n/g, '<br/>');
-    markdown += `  ${safeIds.get(node.id)}["${cleanText}"]\n`;
+    const safeId = safeIds.get(node.id);
+    
+    let shapeOpen = '[';
+    let shapeClose = ']';
+    
+    if (node.shape === 'pill') {
+      shapeOpen = '([';
+      shapeClose = '])';
+    } else if (node.shape === 'circle') {
+      shapeOpen = '((';
+      shapeClose = '))';
+    } else if (node.shape === 'diamond') {
+      shapeOpen = '{';
+      shapeClose = '}';
+    } else if (node.shape === 'parallelogram') {
+      shapeOpen = '[/';
+      shapeClose = '/]';
+    }
+
+    markdown += `  ${safeId}${shapeOpen}"${cleanText}"${shapeClose}\n`;
+    
+    if (node.color) {
+      markdown += `  style ${safeId} fill:${node.color}\n`;
+    }
   });
 
   markdown += '\n';

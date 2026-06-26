@@ -68,6 +68,13 @@ export class Renderer {
         const actions = document.createElement('div');
         actions.className = 'node-actions';
         actions.innerHTML = `
+          <div class="shape-picker">
+            <button class="shape-btn" data-shape="rectangle" title="Rectangle"><span class="material-symbols-outlined">rectangle</span></button>
+            <button class="shape-btn" data-shape="pill" title="Pill"><span class="material-symbols-outlined">width_full</span></button>
+            <button class="shape-btn" data-shape="circle" title="Circle"><span class="material-symbols-outlined">circle</span></button>
+            <button class="shape-btn" data-shape="diamond" title="Diamond"><span class="material-symbols-outlined">change_history</span></button>
+            <button class="shape-btn" data-shape="parallelogram" title="Parallelogram"><span class="material-symbols-outlined">polyline</span></button>
+          </div>
           <div class="color-picker">
             <button class="color-swatch" style="background: var(--surface-color)" data-color=""></button>
             <button class="color-swatch" style="background: #ef4444" data-color="#ef4444"></button>
@@ -104,10 +111,14 @@ export class Renderer {
       el.style.top = `${node.y}px`;
       
       if (node.color) {
-        el.style.setProperty('--accent-primary', node.color);
+        el.style.setProperty('--node-bg-color', node.color);
+        el.style.setProperty('--node-text-color', '#ffffff'); // Ensure text is visible on colored backgrounds
       } else {
-        el.style.removeProperty('--accent-primary');
+        el.style.removeProperty('--node-bg-color');
+        el.style.removeProperty('--node-text-color');
       }
+
+      el.dataset.shape = node.shape || 'rectangle';
 
       const collapseToggle = el.querySelector('.collapse-toggle');
       if (node.children.length > 0) {

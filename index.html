@@ -2,7 +2,7 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <link rel="icon" type="image/svg+xml" href="/vite.svg" />
+    <link rel="icon" type="image/svg+xml" href="/markmap-logo.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Markmap - Visual Mind Map Editor</title>
     <meta name="description" content="A minimal, beautiful canvas-based mind map editor that exports to Markdown." />
@@ -13,9 +13,9 @@
   </head>
   <body>
     <header class="toolbar">
-      <div class="toolbar-brand">
-        <span class="material-symbols-outlined logo">hub</span>
-        <h1>Markmap</h1>
+      <div class="toolbar-brand" style="display: flex; align-items: center; gap: 8px;">
+        <img src="/markmap-logo.svg" alt="Markmap Logo" class="logo" width="40" height="40">
+        <h1 style="font-size: 1.5rem; margin-left: 4px;">Markmap</h1>
       </div>
       <div class="toolbar-actions">
         <div class="shortcut-help">
@@ -43,28 +43,7 @@
           <span class="material-symbols-outlined">add_box</span>
           Node
         </button>
-        
-        <!-- Toggle Minimap Button -->
-        <button id="toggle-minimap-btn" class="btn btn-secondary" title="Toggle Minimap">
-          <span class="material-symbols-outlined">map</span>
-          Minimap
-        </button>
 
-        <!-- Template Button -->
-        <button id="template-btn" class="btn btn-secondary" title="Templates">
-          <span class="material-symbols-outlined">view_cozy</span>
-          Templates
-        </button>
-
-
-        <!-- Search Bar -->
-        <div class="search-bar-container" style="display: flex; align-items: center; gap: 4px; margin-left: 10px;">
-          <input type="text" id="search-input" placeholder="Search..." style="width: 100px; padding: 4px; border: 1px solid var(--border-color); border-radius: 4px;">
-          <button id="search-prev" class="btn btn-secondary" style="padding: 4px 4px;"><span class="material-symbols-outlined">navigate_before</span></button>
-          <button id="search-next" class="btn btn-secondary" style="padding: 4px 4px;"><span class="material-symbols-outlined">navigate_next</span></button>
-          <span id="search-count" style="font-size: 12px; margin: 0 4px;">0/0</span>
-          <button id="search-filter-toggle" class="btn btn-secondary" style="padding: 4px 8px;" title="Filter Matching"><span class="material-symbols-outlined">filter_alt</span> Filter</button>
-        </div>
 
         <!-- Export Dropdown -->
         <div class="export-dropdown-container" style="position: relative; display: inline-block;">
@@ -89,18 +68,7 @@
 
 
 
-    <!-- Template Overlay -->
-    <div id="template-overlay" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 1000; justify-content: center; align-items: center;">
-      <div class="template-content" style="background: var(--bg-color, white); border: 1px solid var(--border-color); padding: 20px; border-radius: 8px; width: 300px; text-align: center;">
-        <h3 style="margin-top: 0;">Choose a Template</h3>
-        <div style="display: flex; flex-direction: column; gap: 10px; margin: 20px 0;">
-          <button class="template-option btn btn-secondary" data-template="default">Default Map</button>
-          <button class="template-option btn btn-secondary" data-template="project">Project Planning</button>
-          <button class="template-option btn btn-secondary" data-template="brainstorm">Brainstorming</button>
-        </div>
-        <button id="close-templates-btn" class="btn btn-secondary">Close</button>
-      </div>
-    </div>
+
 
     <div id="canvas-container">
       <div id="canvas">

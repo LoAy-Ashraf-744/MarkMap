@@ -152,7 +152,8 @@ export class MindMapState {
       parent: null,
       children: [],
       collapsed: false,
-      color: null
+      color: null,
+      shape: 'rectangle'
     });
   }
 
@@ -259,7 +260,8 @@ export class MindMapState {
       parent: parentId,
       children: [],
       collapsed: false,
-      color: null
+      color: null,
+      shape: 'rectangle'
     };
 
     this.nodes.set(id, node);
@@ -342,6 +344,15 @@ export class MindMapState {
     const node = this.getNode(id);
     if (node) {
       node.color = color;
+      this.saveToStorage();
+      this.pushHistory();
+    }
+  }
+
+  updateNodeShape(id, shape) {
+    const node = this.getNode(id);
+    if (node) {
+      node.shape = shape;
       this.saveToStorage();
       this.pushHistory();
     }

@@ -25,6 +25,7 @@ export class InteractionManager {
   initEvents() {
     // Pointer Events (Mouse / Touch)
     this.container.addEventListener('pointerdown', this.onPointerDown.bind(this));
+    this.container.addEventListener('dblclick', this.onDoubleClick.bind(this));
     window.addEventListener('pointermove', this.onPointerMove.bind(this));
     window.addEventListener('pointerup', this.onPointerUp.bind(this));
     
@@ -88,6 +89,16 @@ export class InteractionManager {
       return;
     }
 
+    const shapeBtn = e.target.closest('.shape-btn');
+    if (shapeBtn) {
+      e.preventDefault();
+      e.stopPropagation();
+      const nodeId = shapeBtn.closest('.node').dataset.id;
+      const shape = shapeBtn.dataset.shape;
+      this.selectedNodeIds.forEach(id => this.state.updateNodeShape(id, shape));
+      return;
+    }
+
     const collapseToggle = e.target.closest('.collapse-toggle');
     if (collapseToggle) {
       e.preventDefault();
@@ -140,6 +151,10 @@ export class InteractionManager {
     }
 
     if (!targetNode && e.button === 0) {
+      if (document.activeElement && document.activeElement.tagName === 'INPUT') {
+        document.activeElement.blur();
+      }
+      
       // Box selection
       this.isBoxSelecting = true;
       if (!e.ctrlKey) {
@@ -200,6 +215,36 @@ export class InteractionManager {
     }
 
     if (this.isDragging && this.selectedNodeIds.size > 0) {
+      const SNAP_THRESHOLD = 8;
+      let snapXTarget = null;
+      let snapYTarget = null;
+      
+      const primaryId = Array.from(this.selectedNodeIds)[0];
+      const primaryOffset = this.dragStartOffsets.get(primaryId);
+      
+      let deltaX = 0;
+      let deltaY = 0;
+      let rawNewX = e.clientX / this.transform.scale - primaryOffset.x;
+      let rawNewY = e.clientY / this.transform.scale - primaryOffset.y;
+
+      if (primaryOffset && !e.shiftKey) { // Hold shift to disable snapping
+        const otherNodes = Array.from(this.state.nodes.values()).filter(n => !this.selectedNodeIds.has(n.id) && !n.collapsed); // Only snap to visible, unselected nodes
+        
+        for (const target of otherNodes) {
+          if (Math.abs(rawNewX - target.x) < SNAP_THRESHOLD) {
+            rawNewX = target.x;
+            snapXTarget = target;
+          }
+          if (Math.abs(rawNewY - target.y) < SNAP_THRESHOLD) {
+            rawNewY = target.y;
+            snapYTarget = target;
+          }
+        }
+        
+        deltaX = rawNewX - (e.clientX / this.transform.scale - primaryOffset.x);
+        deltaY = rawNewY - (e.clientY / this.transform.scale - primaryOffset.y);
+      }
+
       this.selectedNodeIds.forEach(nodeId => {
         const draggedEl = document.querySelector(`.node[data-id="${nodeId}"]`);
         if (draggedEl) {
@@ -207,11 +252,13 @@ export class InteractionManager {
         }
         const offset = this.dragStartOffsets.get(nodeId);
         if (offset) {
-          const newX = e.clientX / this.transform.scale - offset.x;
-          const newY = e.clientY / this.transform.scale - offset.y;
+          const newX = (e.clientX / this.transform.scale - offset.x) + deltaX;
+          const newY = (e.clientY / this.transform.scale - offset.y) + deltaY;
           this.state.moveNode(nodeId, newX, newY);
         }
       });
+      
+      this.drawGuides(primaryId, rawNewX, rawNewY, snapXTarget, snapYTarget);
       
       document.querySelectorAll('.node.drop-target').forEach(el => el.classList.remove('drop-target'));
       if (this.selectedNodeIds.size === 1) {
@@ -282,7 +329,58 @@ export class InteractionManager {
     }
     this.isDragging = false;
     this.isPanning = false;
+    this.clearGuides();
     document.querySelectorAll('.node.drop-target').forEach(el => el.classList.remove('drop-target'));
+  }
+
+  drawGuides(primaryId, currentX, currentY, targetXNode, targetYNode) {
+    this.clearGuides();
+    
+    // X snapping means vertical line between the two Ys
+    if (targetXNode !== null) {
+      const minY = Math.min(currentY, targetXNode.y);
+      const maxY = Math.max(currentY, targetXNode.y);
+      const height = maxY - minY;
+      
+      const guideX = document.createElement('div');
+      guideX.className = 'alignment-guide vertical';
+      guideX.style.left = `${targetXNode.x}px`;
+      guideX.style.top = `${minY}px`;
+      guideX.style.height = `${height}px`;
+      
+      // Add a distance label
+      const label = document.createElement('div');
+      label.className = 'ruler-label vertical';
+      label.textContent = `${Math.round(height)}px`;
+      guideX.appendChild(label);
+      
+      this.renderer.nodesLayer.appendChild(guideX);
+    }
+    
+    // Y snapping means horizontal line between the two Xs
+    if (targetYNode !== null) {
+      const minX = Math.min(currentX, targetYNode.x);
+      const maxX = Math.max(currentX, targetYNode.x);
+      const width = maxX - minX;
+      
+      const guideY = document.createElement('div');
+      guideY.className = 'alignment-guide horizontal';
+      guideY.style.top = `${targetYNode.y}px`;
+      guideY.style.left = `${minX}px`;
+      guideY.style.width = `${width}px`;
+      
+      // Add a distance label
+      const label = document.createElement('div');
+      label.className = 'ruler-label horizontal';
+      label.textContent = `${Math.round(width)}px`;
+      guideY.appendChild(label);
+
+      this.renderer.nodesLayer.appendChild(guideY);
+    }
+  }
+
+  clearGuides() {
+    document.querySelectorAll('.alignment-guide').forEach(el => el.remove());
   }
 
   onWheel(e) {
@@ -301,6 +399,17 @@ export class InteractionManager {
     this.transform.scale = newScale;
 
     this.updateTransform();
+  }
+
+  onDoubleClick(e) {
+    const targetNode = e.target.closest('.node');
+    if (targetNode) {
+      // Prevent other actions if we hit a button
+      if (e.target.closest('.node-action') || e.target.closest('.shape-btn') || e.target.closest('.color-swatch')) return;
+      
+      e.preventDefault();
+      this.startEditing(targetNode.dataset.id);
+    }
   }
 
   // --- Keyboard & Actions ---

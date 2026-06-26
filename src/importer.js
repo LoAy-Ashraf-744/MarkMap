@@ -11,19 +11,28 @@ export function importFromMarkdown(markdown, state) {
 }
 
 function parseMermaid(markdown, state) {
-  const nodeRegex = /^\s*([a-zA-Z0-9_-]+)\["([^"]*)"\]/gm;
+  const nodeRegex = /^\s*([a-zA-Z0-9_-]+)(\[|\(\[|\(\(|\{|\[\/)"([^"]*)"(?:\]|\]\)|\)\)|\}|\]\/)/gm;
   const edgeRegex = /^\s*([a-zA-Z0-9_-]+)\s*-->\s*([a-zA-Z0-9_-]+)/gm;
+  const styleRegex = /^\s*style\s+([a-zA-Z0-9_-]+)\s+fill:([^,\s]+)/gm;
   
   const nodes = new Map();
   let match;
   
   // Extract nodes
   while ((match = nodeRegex.exec(markdown)) !== null) {
+    let shape = 'rectangle';
+    if (match[2] === '([') shape = 'pill';
+    else if (match[2] === '((') shape = 'circle';
+    else if (match[2] === '{') shape = 'diamond';
+    else if (match[2] === '[/') shape = 'parallelogram';
+
     nodes.set(match[1], { 
       id: match[1], 
-      text: match[2].replace(/<br\/>/g, '\n').replace(/&quot;/g, '"'), 
+      text: match[3].replace(/<br\/>/g, '\n').replace(/&quot;/g, '"'), 
       children: [], 
-      parent: null 
+      parent: null,
+      shape: shape,
+      color: null
     });
   }
   
@@ -34,6 +43,15 @@ function parseMermaid(markdown, state) {
     if (nodes.has(parentId) && nodes.has(childId)) {
       nodes.get(parentId).children.push(childId);
       nodes.get(childId).parent = parentId;
+    }
+  }
+  
+  // Extract styles
+  while ((match = styleRegex.exec(markdown)) !== null) {
+    const id = match[1];
+    const color = match[2];
+    if (nodes.has(id)) {
+      nodes.get(id).color = color;
     }
   }
   
