@@ -1,90 +1,123 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <link rel="icon" type="image/svg+xml" href="/markmap-logo.svg" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Markmap - Visual Mind Map Editor</title>
-    <meta name="description" content="A minimal, beautiful canvas-based mind map editor that exports to Markdown." />
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
-    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined" rel="stylesheet" />
-  </head>
-  <body>
-    <header class="toolbar">
-      <div class="toolbar-brand" style="display: flex; align-items: center; gap: 8px;">
-        <img src="/markmap-logo.svg" alt="Markmap Logo" class="logo" width="40" height="40">
-        <h1 style="font-size: 1.5rem; margin-left: 4px;">Markmap</h1>
-      </div>
-      <div class="toolbar-actions">
-        <div class="shortcut-help">
-          <span class="help-icon">?</span>
-          <div class="help-tooltip">
-            <table>
-              <tr><td><kbd>Tab</kbd></td><td>Add child node</td></tr>
-              <tr><td><kbd>Enter</kbd></td><td>Add sibling node</td></tr>
-              <tr><td><kbd>Delete</kbd></td><td>Remove selected</td></tr>
-              <tr><td><kbd>Dbl Click</kbd></td><td>Edit text</td></tr>
-              <tr><td><kbd>Drag</kbd></td><td>Move node</td></tr>
-              <tr><td><kbd>Ctrl+Drag</kbd></td><td>Pan canvas</td></tr>
-              <tr><td><kbd>Wheel</kbd></td><td>Zoom</td></tr>
-            </table>
-          </div>
-        </div>
-        <button id="theme-btn" class="btn btn-secondary" title="Toggle Dark Mode">
-          <span class="material-symbols-outlined">dark_mode</span>
-        </button>
-        <button id="layout-btn" class="btn btn-secondary" title="Auto Layout">
-          <span class="material-symbols-outlined">account_tree</span>
-          Layout
-        </button>
-        <button id="add-node-btn" class="btn btn-secondary">
-          <span class="material-symbols-outlined">add_box</span>
-          Node
-        </button>
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MarkMap | Visualize Your Thoughts</title>
+  <meta name="description" content="Create, visualize, and share beautiful flowcharts and mind maps with ease using MarkMap.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./src/landing.css">
+</head>
+<body class="dark-theme">
+  <div class="glow-bg"></div>
+  <div class="grid-bg"></div>
 
-
-        <!-- Export Dropdown -->
-        <div class="export-dropdown-container" style="position: relative; display: inline-block;">
-          <div style="display: flex;">
-            <button id="export-btn" class="btn btn-primary" style="border-top-right-radius: 0; border-bottom-right-radius: 0;"><span class="material-symbols-outlined">download</span> Export .md</button>
-            <button id="export-dropdown-toggle" class="btn btn-primary" style="border-top-left-radius: 0; border-bottom-left-radius: 0; border-left: 1px solid rgba(255,255,255,0.2); padding: 0 4px;"><span class="material-symbols-outlined">expand_more</span></button>
-          </div>
-          <div id="export-dropdown" class="dropdown-content" style="display: none; position: absolute; right: 0; background: var(--bg-color, white); border: 1px solid var(--border-color); border-radius: 4px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); z-index: 100; min-width: 120px;">
-            <button id="export-svg-btn" class="btn" style="display: block; width: 100%; text-align: left; padding: 8px 12px; border: none; background: none; cursor: pointer;">Export SVG</button>
-            <button id="export-png-btn" class="btn" style="display: block; width: 100%; text-align: left; padding: 8px 12px; border: none; background: none; cursor: pointer;">Export PNG</button>
-            <button id="export-json-btn" class="btn" style="display: block; width: 100%; text-align: left; padding: 8px 12px; border: none; background: none; cursor: pointer;">Export JSON</button>
-          </div>
-        </div>
-      </div>
-    </header>
-
-    <div id="tabs-container" class="tabs-bar tab-bar">
-      <div class="tabs-list" id="tabs-list"></div>
-      <button id="add-tab-btn" class="btn-tab-add" title="Create New Map"><span class="material-symbols-outlined">add</span></button>
-      <button id="add-map-btn" style="display: none;"></button>
-    </div>
-
-
-
-
-
-    <div id="canvas-container">
-      <div id="canvas">
-        <svg id="edges-layer">
-          <defs>
-            <marker id="arrowhead" markerWidth="10" markerHeight="7" refX="8" refY="3.5" orient="auto">
-              <polygon points="0 0, 10 3.5, 0 7" class="arrow-polygon" />
-            </marker>
-          </defs>
-          <g id="paths-group"></g>
+  <nav class="navbar">
+    <div class="container nav-container">
+      <div class="brand">
+        <svg class="logo" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M12 2L2 7L12 12L22 7L12 2Z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M2 17L12 22L22 17" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M2 12L12 17L22 12" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
         </svg>
-        <div id="nodes-layer"></div>
+        <span>MarkMap</span>
       </div>
-      <div id="minimap-container" class="minimap-panel"></div>
+      <div class="nav-links">
+        <a href="https://github.com/LoAy-Ashraf-744/MarkMap" target="_blank" class="nav-link">GitHub</a>
+        <a href="/editor.html" class="btn btn-primary nav-cta">Open Editor</a>
+      </div>
     </div>
+  </nav>
 
-    <script type="module" src="/src/main.js"></script>
-  </body>
+  <main class="hero">
+    <div class="container hero-container">
+      <div class="hero-badge">
+        <span class="badge-dot"></span>
+        Now with Smart Alignment & Custom Shapes
+      </div>
+      
+      <h1 class="hero-title">
+        Visualize Your Thoughts <br>
+        <span class="text-gradient">At The Speed Of Mind</span>
+      </h1>
+      
+      <p class="hero-subtitle">
+        A fast, beautiful, and intuitive node-based editor for creating mind maps, flowcharts, and architecture diagrams right in your browser.
+      </p>
+
+      <div class="hero-actions">
+        <a href="/editor.html" class="btn btn-primary btn-large">
+          Start Mapping Free
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="5" y1="12" x2="19" y2="12"></line>
+            <polyline points="12 5 19 12 12 19"></polyline>
+          </svg>
+        </a>
+        <a href="#features" class="btn btn-secondary btn-large">
+          View Features
+        </a>
+      </div>
+
+      <div class="hero-image-wrapper">
+        <div class="glass-panel mockup-window">
+          <div class="mockup-header">
+            <span class="dot red"></span>
+            <span class="dot yellow"></span>
+            <span class="dot green"></span>
+          </div>
+          <div class="mockup-body">
+            <!-- Simulated nodes -->
+            <div class="sim-node sim-node-1">Project Root</div>
+            <div class="sim-edge sim-edge-1"></div>
+            <div class="sim-node sim-node-2">Backend API</div>
+            <div class="sim-edge sim-edge-2"></div>
+            <div class="sim-node sim-node-3" style="--bg: #3b82f6; --color: #fff">Frontend App</div>
+            <div class="sim-edge sim-edge-3"></div>
+            <div class="sim-node sim-node-4 shape-diamond">Database</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <section id="features" class="features">
+    <div class="container">
+      <h2 class="section-title">Everything you need to map complex ideas.</h2>
+      
+      <div class="feature-grid">
+        <div class="feature-card glass-panel">
+          <div class="feature-icon">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 2 7 12 12 22 7 12 2"></polygon><polyline points="2 17 12 22 22 17"></polyline><polyline points="2 12 12 17 22 12"></polyline></svg>
+          </div>
+          <h3>Infinite Canvas</h3>
+          <p>Pan, zoom, and explore without boundaries. Your canvas grows automatically as your ideas expand.</p>
+        </div>
+        
+        <div class="feature-card glass-panel">
+          <div class="feature-icon">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"></path><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path></svg>
+          </div>
+          <h3>Custom Styles & Shapes</h3>
+          <p>Highlight important nodes with custom colors, or switch to Diamonds and Parallelograms for flowcharts.</p>
+        </div>
+        
+        <div class="feature-card glass-panel">
+          <div class="feature-icon">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line><polyline points="10 9 9 9 8 9"></polyline></svg>
+          </div>
+          <h3>Markdown Export/Import</h3>
+          <p>Export your graph as a standard Mermaid markdown file. Import it back later with zero styling loss.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer class="footer">
+    <div class="container">
+      <p>Built with ❤️. Open Source on <a href="https://github.com/LoAy-Ashraf-744/MarkMap" target="_blank">GitHub</a>.</p>
+    </div>
+  </footer>
+</body>
 </html>

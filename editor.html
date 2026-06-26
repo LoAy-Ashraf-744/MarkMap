@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/markmap-logo.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Markmap - Visual Mind Map Editor</title>
+    <meta name="description" content="A minimal, beautiful canvas-based mind map editor that exports to Markdown." />
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined" rel="stylesheet" />
+  </head>
+  <body>
+    <header class="toolbar">
+      <div class="toolbar-brand" style="display: flex; align-items: center; gap: 8px;">
+        <img src="/markmap-logo.svg" alt="Markmap Logo" class="logo" width="40" height="40">
+        <h1 style="font-size: 1.5rem; margin-left: 4px;">Markmap</h1>
+      </div>
+      <div class="toolbar-actions">
+        <div class="shortcut-help">
+          <span class="help-icon">?</span>
+          <div class="help-tooltip">
+            <table>
+              <tr><td><kbd>Tab</kbd></td><td>Add child node</td></tr>
+              <tr><td><kbd>Enter</kbd></td><td>Add sibling node</td></tr>
+              <tr><td><kbd>Delete</kbd></td><td>Remove selected</td></tr>
+              <tr><td><kbd>Dbl Click</kbd></td><td>Edit text</td></tr>
+              <tr><td><kbd>Drag</kbd></td><td>Move node</td></tr>
+              <tr><td><kbd>Ctrl+Drag</kbd></td><td>Pan canvas</td></tr>
+              <tr><td><kbd>Wheel</kbd></td><td>Zoom</td></tr>
+            </table>
+          </div>
+        </div>
+        <button id="theme-btn" class="btn btn-secondary" title="Toggle Dark Mode">
+          <span class="material-symbols-outlined">dark_mode</span>
+        </button>
+        <button id="layout-btn" class="btn btn-secondary" title="Auto Layout">
+          <span class="material-symbols-outlined">account_tree</span>
+          Layout
+        </button>
+        <button id="add-node-btn" class="btn btn-secondary">
+          <span class="material-symbols-outlined">add_box</span>
+          Node
+        </button>
+
+
+        <!-- Export Dropdown -->
+        <div class="export-dropdown-container" style="position: relative; display: inline-block;">
+          <div style="display: flex;">
+            <button id="export-btn" class="btn btn-primary" style="border-top-right-radius: 0; border-bottom-right-radius: 0;"><span class="material-symbols-outlined">download</span> Export .md</button>
+            <button id="export-dropdown-toggle" class="btn btn-primary" style="border-top-left-radius: 0; border-bottom-left-radius: 0; border-left: 1px solid rgba(255,255,255,0.2); padding: 0 4px;"><span class="material-symbols-outlined">expand_more</span></button>
+          </div>
+          <div id="export-dropdown" class="dropdown-content" style="display: none; position: absolute; right: 0; background: var(--bg-color, white); border: 1px solid var(--border-color); border-radius: 4px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); z-index: 100; min-width: 120px;">
+            <button id="export-svg-btn" class="btn" style="display: block; width: 100%; text-align: left; padding: 8px 12px; border: none; background: none; cursor: pointer;">Export SVG</button>
+            <button id="export-png-btn" class="btn" style="display: block; width: 100%; text-align: left; padding: 8px 12px; border: none; background: none; cursor: pointer;">Export PNG</button>
+            <button id="export-json-btn" class="btn" style="display: block; width: 100%; text-align: left; padding: 8px 12px; border: none; background: none; cursor: pointer;">Export JSON</button>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <div id="tabs-container" class="tabs-bar tab-bar">
+      <div class="tabs-list" id="tabs-list"></div>
+      <button id="add-tab-btn" class="btn-tab-add" title="Create New Map"><span class="material-symbols-outlined">add</span></button>
+      <button id="add-map-btn" style="display: none;"></button>
+    </div>
+
+
+
+
+
+    <div id="canvas-container">
+      <div id="canvas">
+        <svg id="edges-layer">
+          <defs>
+            <marker id="arrowhead" markerWidth="10" markerHeight="7" refX="8" refY="3.5" orient="auto">
+              <polygon points="0 0, 10 3.5, 0 7" class="arrow-polygon" />
+            </marker>
+          </defs>
+          <g id="paths-group"></g>
+        </svg>
+        <div id="nodes-layer"></div>
+      </div>
+      <div id="minimap-container" class="minimap-panel"></div>
+    </div>
+
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
