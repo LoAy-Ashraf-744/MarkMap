@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/vite.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Markmap - Visual Mind Map Editor</title>
+    <meta name="description" content="A minimal, beautiful canvas-based mind map editor that exports to Markdown." />
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined" rel="stylesheet" />
+  </head>
+  <body>
+    <header class="toolbar">
+      <div class="toolbar-brand">
+        <span class="material-symbols-outlined logo">hub</span>
+        <h1>Markmap</h1>
+      </div>
+      <div class="toolbar-actions">
+        <div class="shortcut-help">
+          <span class="help-icon">?</span>
+          <div class="help-tooltip">
+            <table>
+              <tr><td><kbd>Tab</kbd></td><td>Add child node</td></tr>
+              <tr><td><kbd>Enter</kbd></td><td>Add sibling node</td></tr>
+              <tr><td><kbd>Delete</kbd></td><td>Remove selected</td></tr>
+              <tr><td><kbd>Dbl Click</kbd></td><td>Edit text</td></tr>
+              <tr><td><kbd>Drag</kbd></td><td>Move node</td></tr>
+              <tr><td><kbd>Ctrl+Drag</kbd></td><td>Pan canvas</td></tr>
+              <tr><td><kbd>Wheel</kbd></td><td>Zoom</td></tr>
+            </table>
+          </div>
+        </div>
+        <button id="theme-btn" class="btn btn-secondary" title="Toggle Dark Mode">
+          <span class="material-symbols-outlined">dark_mode</span>
+        </button>
+        <button id="layout-btn" class="btn btn-secondary" title="Auto Layout">
+          <span class="material-symbols-outlined">account_tree</span>
+          Layout
+        </button>
+        <button id="add-node-btn" class="btn btn-secondary">
+          <span class="material-symbols-outlined">add_box</span>
+          Node
+        </button>
+        
+        <!-- Toggle Minimap Button -->
+        <button id="toggle-minimap-btn" class="btn btn-secondary" title="Toggle Minimap">
+          <span class="material-symbols-outlined">map</span>
+          Minimap
+        </button>
+
+        <!-- Template Button -->
+        <button id="template-btn" class="btn btn-secondary" title="Templates">
+          <span class="material-symbols-outlined">view_cozy</span>
+          Templates
+        </button>
+
+
+        <!-- Search Bar -->
+        <div class="search-bar-container" style="display: flex; align-items: center; gap: 4px; margin-left: 10px;">
+          <input type="text" id="search-input" placeholder="Search..." style="width: 100px; padding: 4px; border: 1px solid var(--border-color); border-radius: 4px;">
+          <button id="search-prev" class="btn btn-secondary" style="padding: 4px 4px;"><span class="material-symbols-outlined">navigate_before</span></button>
+          <button id="search-next" class="btn btn-secondary" style="padding: 4px 4px;"><span class="material-symbols-outlined">navigate_next</span></button>
+          <span id="search-count" style="font-size: 12px; margin: 0 4px;">0/0</span>
+          <button id="search-filter-toggle" class="btn btn-secondary" style="padding: 4px 8px;" title="Filter Matching"><span class="material-symbols-outlined">filter_alt</span> Filter</button>
+        </div>
+
+        <!-- Export Dropdown -->
+        <div class="export-dropdown-container" style="position: relative; display: inline-block;">
+          <div style="display: flex;">
+            <button id="export-btn" class="btn btn-primary" style="border-top-right-radius: 0; border-bottom-right-radius: 0;"><span class="material-symbols-outlined">download</span> Export .md</button>
+            <button id="export-dropdown-toggle" class="btn btn-primary" style="border-top-left-radius: 0; border-bottom-left-radius: 0; border-left: 1px solid rgba(255,255,255,0.2); padding: 0 4px;"><span class="material-symbols-outlined">expand_more</span></button>
+          </div>
+          <div id="export-dropdown" class="dropdown-content" style="display: none; position: absolute; right: 0; background: var(--bg-color, white); border: 1px solid var(--border-color); border-radius: 4px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); z-index: 100; min-width: 120px;">
+            <button id="export-svg-btn" class="btn" style="display: block; width: 100%; text-align: left; padding: 8px 12px; border: none; background: none; cursor: pointer;">Export SVG</button>
+            <button id="export-png-btn" class="btn" style="display: block; width: 100%; text-align: left; padding: 8px 12px; border: none; background: none; cursor: pointer;">Export PNG</button>
+            <button id="export-json-btn" class="btn" style="display: block; width: 100%; text-align: left; padding: 8px 12px; border: none; background: none; cursor: pointer;">Export JSON</button>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <div id="tabs-container" class="tabs-bar tab-bar">
+      <div class="tabs-list" id="tabs-list"></div>
+      <button id="add-tab-btn" class="btn-tab-add" title="Create New Map"><span class="material-symbols-outlined">add</span></button>
+      <button id="add-map-btn" style="display: none;"></button>
+    </div>
+
+
+
+    <!-- Template Overlay -->
+    <div id="template-overlay" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 1000; justify-content: center; align-items: center;">
+      <div class="template-content" style="background: var(--bg-color, white); border: 1px solid var(--border-color); padding: 20px; border-radius: 8px; width: 300px; text-align: center;">
+        <h3 style="margin-top: 0;">Choose a Template</h3>
+        <div style="display: flex; flex-direction: column; gap: 10px; margin: 20px 0;">
+          <button class="template-option btn btn-secondary" data-template="default">Default Map</button>
+          <button class="template-option btn btn-secondary" data-template="project">Project Planning</button>
+          <button class="template-option btn btn-secondary" data-template="brainstorm">Brainstorming</button>
+        </div>
+        <button id="close-templates-btn" class="btn btn-secondary">Close</button>
+      </div>
+    </div>
+
+    <div id="canvas-container">
+      <div id="canvas">
+        <svg id="edges-layer">
+          <defs>
+            <marker id="arrowhead" markerWidth="10" markerHeight="7" refX="8" refY="3.5" orient="auto">
+              <polygon points="0 0, 10 3.5, 0 7" class="arrow-polygon" />
+            </marker>
+          </defs>
+          <g id="paths-group"></g>
+        </svg>
+        <div id="nodes-layer"></div>
+      </div>
+      <div id="minimap-container" class="minimap-panel"></div>
+    </div>
+
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
